@@ -159,6 +159,32 @@ async def test_course_command_requires_id_and_lists_published_materials(api, mes
     assert api.get_calls[0][0] == "/api/v1/courses/c1/dashboard"
 
 
+async def test_all_main_menu_labels_are_accepted(api, state):
+    api.set_get("/api/v1/students/me/dashboard", {
+        "profile": {"full_name": "Ada", "points": 0},
+        "relevant_courses": [],
+    })
+    api.set_get("/api/v1/requests?mine=true", [])
+    api.set_get("/api/v1/students/me", {
+        "notify_uploads": True,
+        "notify_requests": True,
+        "notify_moderation": True,
+    })
+    api.set_get("/api/v1/notifications", [])
+    labels = [
+        "🎓 My Profile",
+        "📚 My Courses",
+        "🔎 Search",
+        "⬆️ Upload",
+        "📝 Requests",
+        "⚙️ Settings",
+        "🔔 Notifications",
+        "❓ Help",
+    ]
+    for label in labels:
+        await start_handler.menu_action(FakeMessage(label), state)
+
+
 async def test_search_menu_action_sets_search_prompt(api, state):
     await start_handler.menu_action(FakeMessage("Search"), state)
     assert await state.get_state() == search_handler.SearchFlow.waiting_query

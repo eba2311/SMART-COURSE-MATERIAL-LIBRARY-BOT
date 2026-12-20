@@ -66,7 +66,7 @@ async def help_menu(message: Message) -> None:
     "Help",
 }))
 async def menu_action(message: Message, state: FSMContext) -> None:
-    label = message.text or ""
+    label = (message.text or "").strip()
     if label in {"🎓 My Profile", "My Profile"}:
         await profile_handler.profile(message)
     elif label in {"📚 My Courses", "Courses"}:
