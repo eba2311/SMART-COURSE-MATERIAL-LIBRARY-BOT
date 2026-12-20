@@ -1,0 +1,106 @@
+# Plan-to-Tasks Traceability Checkpoint
+metadata:
+  generated: "2026-12-17"
+  source_plan: "plan.md"
+  target_tasks: "plan.md#task-breakdown"
+
+summary:
+  total_plan_items: 12
+  covered_plan_items: 12
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 59
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Setup"
+    items:
+      - item_id: "1.1"
+        tasks: ["T001", "T002", "T003", "T004", "T005", "T006"]
+  - phase_id: "Phase-2"
+    phase_name: "Foundational data and security"
+    items:
+      - item_id: "2.1"
+        tasks: ["T007", "T008", "T009", "T010", "T011", "T012", "T013", "T014"]
+      - item_id: "3.1"
+        tasks: ["T015", "T016", "T017", "T018", "T019"]
+  - phase_id: "Phase-3"
+    phase_name: "Academic structure and student browsing"
+    items:
+      - item_id: "4.1"
+        tasks: ["T020", "T021", "T025"]
+      - item_id: "5.1"
+        tasks: ["T022", "T023", "T024", "T025", "T026"]
+      - item_id: "10.1"
+        tasks: ["T024", "T025", "T026", "T032", "T035", "T039", "T042"]
+  - phase_id: "Phase-4"
+    phase_name: "Resources and downloads"
+    items:
+      - item_id: "6.1"
+        tasks: ["T027", "T028", "T029", "T030", "T031", "T032", "T033"]
+  - phase_id: "Phase-5"
+    phase_name: "Search, uploads, and requests"
+    items:
+      - item_id: "7.1"
+        tasks: ["T034", "T035"]
+      - item_id: "8.1"
+        tasks: ["T036", "T037", "T038", "T039", "T040"]
+      - item_id: "9.1"
+        tasks: ["T041", "T042", "T043"]
+  - phase_id: "Phase-6"
+    phase_name: "Admin dashboard"
+    items:
+      - item_id: "11.1"
+        tasks: ["T044", "T045", "T046", "T047", "T048", "T049", "T050"]
+  - phase_id: "Phase-7"
+    phase_name: "Notifications, deployment, and quality"
+    items:
+      - item_id: "12.1"
+        tasks: ["T051", "T052", "T053", "T054", "T055", "T056", "T057", "T058", "T059"]
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-018", "REQ-019"]
+    tasks: ["T001", "T002", "T003", "T004", "T005", "T006"]
+  - plan_item: "2.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-018"]
+    tasks: ["T007", "T008", "T009", "T010", "T011", "T012", "T013", "T014"]
+  - plan_item: "3.1"
+    source_requirements: ["REQ-015", "REQ-016", "REQ-018"]
+    tasks: ["T015", "T016", "T017", "T018", "T019"]
+  - plan_item: "4.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-004"]
+    tasks: ["T020", "T021", "T025"]
+  - plan_item: "5.1"
+    source_requirements: ["REQ-003", "REQ-004"]
+    tasks: ["T022", "T023", "T024", "T025", "T026"]
+  - plan_item: "6.1"
+    source_requirements: ["REQ-005", "REQ-006", "REQ-015"]
+    tasks: ["T027", "T028", "T029", "T030", "T031", "T032", "T033"]
+  - plan_item: "7.1"
+    source_requirements: ["REQ-007"]
+    tasks: ["T034", "T035"]
+  - plan_item: "8.1"
+    source_requirements: ["REQ-008", "REQ-009", "REQ-015", "REQ-016"]
+    tasks: ["T036", "T037", "T038", "T039", "T040"]
+  - plan_item: "9.1"
+    source_requirements: ["REQ-010"]
+    tasks: ["T041", "T042", "T043"]
+  - plan_item: "10.1"
+    source_requirements: ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-008", "REQ-010"]
+    tasks: ["T024", "T025", "T026", "T032", "T035", "T039", "T042"]
+  - plan_item: "11.1"
+    source_requirements: ["REQ-011", "REQ-012", "REQ-013", "REQ-014", "REQ-017"]
+    tasks: ["T044", "T045", "T046", "T047", "T048", "T049", "T050"]
+  - plan_item: "12.1"
+    source_requirements: ["REQ-014", "REQ-016", "REQ-017", "REQ-019", "REQ-020"]
+    tasks: ["T051", "T052", "T053", "T054", "T055", "T056", "T057", "T058", "T059"]
+
+validation:
+  passed: true
+  errors: []
+  warnings: []

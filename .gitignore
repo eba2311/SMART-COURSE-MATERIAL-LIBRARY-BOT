@@ -24,6 +24,7 @@ test_scml.db
 scripts/
 e2e/
 tests/e2e/report/
+/Desktop/
 .pytest_cache/
 .env
 uploads/
