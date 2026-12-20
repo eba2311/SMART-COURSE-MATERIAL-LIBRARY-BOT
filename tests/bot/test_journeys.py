@@ -365,7 +365,7 @@ async def test_edit_and_remove_profile_name(api, state, message):
     valid = FakeMessage("Grace Hopper", user_id=42)
     await profile_handler.save_name(valid, state)
     assert api.patch_calls == [("/api/v1/students/me", {"full_name": "Grace Hopper"})]
-    assert texts(valid) == ["Name updated to: Grace Hopper"]
+    assert texts(valid) == ["✅ <b>Name updated</b>\n\nNew name: <b>Grace Hopper</b>"]
     assert await state.get_state() is None
 
     removed = FakeMessage(user_id=42)

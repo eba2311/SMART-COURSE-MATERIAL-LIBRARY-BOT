@@ -3,19 +3,52 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
 
-from bot.keyboards.menu import section_keyboard
 from bot.services.api import ApiClient
 
 router = Router()
+
+
+@router.callback_query(F.data == "profile:cancel")
+async def profile_cancel_callback(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.clear()
+    if callback.message:
+        await callback.message.answer(
+            "Name editing cancelled.",
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                [InlineKeyboardButton(text="🎓 Back to Profile", callback_data="profile:view")],
+                [InlineKeyboardButton(text="🏠 Main Menu", callback_data="menu:open")],
+            ]),
+        )
+    await callback.answer()
+
+
+@router.callback_query(F.data == "profile:view")
+async def profile_view_callback(callback: CallbackQuery) -> None:
+    if callback.message:
+        await profile(callback.message)
+    await callback.answer()
 
 
 @router.callback_query(F.data == "profile:edit")
 async def profile_edit_callback(callback: CallbackQuery, state: FSMContext) -> None:
     await state.set_state(ProfileName.waiting_name)
     if callback.message:
-        await callback.message.answer("✏️ Send the new student name:")
+        await callback.message.answer(
+            "✏️ <b>Edit Student Name</b>\n\n"
+            "Send only the name you want displayed on your profile.",
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                [InlineKeyboardButton(text="❌ Cancel", callback_data="profile:cancel")],
+                [InlineKeyboardButton(text="🎓 Back to Profile", callback_data="profile:view")],
+            ]),
+            parse_mode="HTML",
+        )
     await callback.answer()
 
 
@@ -30,7 +63,15 @@ async def profile_remove_callback(callback: CallbackQuery) -> None:
     except httpx.HTTPError:
         await callback.message.answer("Could not remove the name. Create your profile with /start first.")
     else:
-        await callback.message.answer("🗑️ Student name removed.")
+        await callback.message.answer(
+            "🗑️ <b>Student name removed</b>",
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                [InlineKeyboardButton(text="✏️ Set Name", callback_data="profile:edit")],
+                [InlineKeyboardButton(text="🎓 View Profile", callback_data="profile:view")],
+                [InlineKeyboardButton(text="🏠 Main Menu", callback_data="menu:open")],
+            ]),
+            parse_mode="HTML",
+        )
     finally:
         await client.close()
     await callback.answer()
@@ -61,7 +102,14 @@ async def save_name(message: Message, state: FSMContext) -> None:
     finally:
         await client.close()
     await state.clear()
-    await message.answer(f"Name updated to: {name}")
+    await message.answer(
+        f"✅ <b>Name updated</b>\n\nNew name: <b>{name}</b>",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="🎓 View Profile", callback_data="profile:view")],
+            [InlineKeyboardButton(text="🏠 Main Menu", callback_data="menu:open")],
+        ]),
+        parse_mode="HTML",
+    )
 
 
 @router.message(Command("removename"))
@@ -107,6 +155,11 @@ async def profile(message: Message) -> None:
         f"🏛️ <b>Department:</b> {p.get('department_name') or '-'}\n"
         f"⭐ <b>Points:</b> {p.get('points', 0)}\n"
         f"📚 <b>Relevant courses:</b> {len(data['relevant_courses'])}",
-        reply_markup=section_keyboard(profile=True),
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="✏️ Edit Name", callback_data="profile:edit"),
+             InlineKeyboardButton(text="🗑️ Remove Name", callback_data="profile:remove")],
+            [InlineKeyboardButton(text="📚 My Courses", callback_data="course:list"),
+             InlineKeyboardButton(text="🏠 Main Menu", callback_data="menu:open")],
+        ]),
         parse_mode="HTML",
     )
