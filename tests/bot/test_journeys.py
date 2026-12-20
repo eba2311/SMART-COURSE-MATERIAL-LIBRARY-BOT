@@ -4,6 +4,7 @@ from bot.handlers import registration as registration_handler
 from bot.handlers import requests as requests_handler
 from bot.handlers import resources as resources_handler
 from bot.handlers import search as search_handler
+from bot.handlers import settings as settings_handler
 from bot.handlers import start as start_handler
 from bot.handlers import upload as upload_handler
 from bot.states.registration import Registration
@@ -183,6 +184,34 @@ async def test_all_main_menu_labels_are_accepted(api, state):
     ]
     for label in labels:
         await start_handler.menu_action(FakeMessage(label), state)
+
+
+async def test_main_menu_inline_callbacks(api, state, message):
+    await start_handler.menu_open_callback(FakeCallback("menu:open", message))
+    assert "SCML Main Menu" in texts(message)[-1]
+
+    await start_handler.menu_help_callback(FakeCallback("menu:help", message))
+    assert "How to use SCML" in texts(message)[-1]
+
+    await search_handler.search_prompt_callback(FakeCallback("search:prompt", message), state)
+    assert await state.get_state() == search_handler.SearchFlow.waiting_query
+
+
+async def test_section_inline_callbacks(api, state, message):
+    api.set_get("/api/v1/requests?mine=true", [])
+    await requests_handler.requests_refresh_callback(FakeCallback("requests:list", message))
+    assert texts(message)[-1] == "You have no active requests."
+
+    api.set_get("/api/v1/notifications", [])
+    await notification_handler.notifications_refresh_callback(FakeCallback("notifications:list", message))
+    assert texts(message)[-1] == "🔔 <b>No notifications yet.</b>"
+
+    await profile_handler.profile_edit_callback(FakeCallback("profile:edit", message), state)
+    assert await state.get_state() == profile_handler.ProfileName.waiting_name
+
+    await settings_handler.settings_toggle_callback(
+        FakeCallback("settings:notify_uploads:on", message)
+    )
 
 
 async def test_search_menu_action_sets_search_prompt(api, state):
