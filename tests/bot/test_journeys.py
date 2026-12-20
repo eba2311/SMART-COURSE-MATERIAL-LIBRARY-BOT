@@ -18,7 +18,13 @@ class CommandArgs:
 
 async def test_start_and_full_name_registration_entry(api, state, message):
     await start_handler.start(message, state)
-    assert texts(message) == ["Welcome to SCML. What is your full name?"]
+    assert texts(message) == [
+        (
+            "Welcome to SCML - Smart Course Material Library.\n"
+            "This registration setup will guide you through university, faculty, department, year, and semester."
+        ),
+        "What is your full name?",
+    ]
     assert await state.get_state() == Registration.waiting_full_name
 
     invalid = FakeMessage("x")
@@ -46,25 +52,34 @@ async def test_university_and_department_selection(api, state, message):
     api.set_get("/api/v1/faculties/f1/departments", [{"id": "d1", "name": "Computer Science"}])
 
     await registration_handler.pick_university(FakeCallback("reg:uni:u1", message), state)
-    assert texts(message) == ["Choose your department:"]
+    assert texts(message) == ["Choose a faculty or college:"]
     assert await state.get_data() == {"university_id": "u1"}
+    assert await state.get_state() == Registration.waiting_faculty
+    assert [path for path, _ in api.get_calls] == ["/api/v1/universities/u1/faculties"]
+    assert message.answers[0][1].inline_keyboard[0][0].callback_data == "reg:fac:f1"
+
+    await registration_handler.pick_faculty(FakeCallback("reg:fac:f1", message), state)
+    assert texts(message)[-1] == "Choose your department:"
+    assert await state.get_data() == {"university_id": "u1", "faculty_id": "f1"}
     assert await state.get_state() == Registration.waiting_department
-    assert [path for path, _ in api.get_calls] == [
-        "/api/v1/universities/u1/faculties",
-        "/api/v1/faculties/f1/departments",
-    ]
-    assert message.answers[0][1].inline_keyboard[0][0].callback_data == "reg:dep:d1"
+    assert message.answers[-1][1].inline_keyboard[0][0].callback_data == "reg:dep:d1"
 
     api.set_get("/api/v1/departments/d1/years", [{"id": "y1", "name": "Year 1"}])
-    api.set_get("/api/v1/years/y1/semesters", [{"id": "s1", "name": "Semester I"}])
     await registration_handler.pick_department(FakeCallback("reg:dep:d1", message), state)
+    assert texts(message)[-1] == "Choose your academic year:"
+    assert await state.get_state() == Registration.waiting_year
+    assert message.answers[-1][1].inline_keyboard[0][0].callback_data == "reg:year:y1"
+
+    api.set_get("/api/v1/years/y1/semesters", [{"id": "s1", "name": "Semester I"}])
+    await registration_handler.pick_year(FakeCallback("reg:year:y1", message), state)
     assert texts(message)[-1] == "Choose your semester:"
     assert await state.get_state() == Registration.waiting_semester
     assert message.answers[-1][1].inline_keyboard[0][0].callback_data == "reg:sem:s1"
     assert await state.get_data() == {
         "university_id": "u1",
+        "faculty_id": "f1",
         "department_id": "d1",
-        "semester_year_ids": {"s1": "y1"},
+        "year_id": "y1",
     }
 
 
@@ -73,7 +88,7 @@ async def test_registration_finish_posts_verified_profile(api, state, message):
         full_name="Ada Lovelace",
         university_id="u1",
         department_id="d1",
-        semester_year_ids={"s1": "y1"},
+        year_id="y1",
     )
     api.set_post("/api/v1/students/register", {"points": 10, "id": "user-1"})
 

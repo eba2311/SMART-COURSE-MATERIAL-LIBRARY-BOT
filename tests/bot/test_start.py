@@ -15,7 +15,13 @@ async def test_start_clears_state_and_asks_for_name(state):
     await state.set_state(Registration.waiting_university)
     msg = FakeMessage("/start")
     await start(msg, state)
-    assert texts(msg) == ["Welcome to SCML. What is your full name?"]
+    assert texts(msg) == [
+        (
+            "Welcome to SCML - Smart Course Material Library.\n"
+            "This registration setup will guide you through university, faculty, department, year, and semester."
+        ),
+        "What is your full name?",
+    ]
     assert await state.get_state() == Registration.waiting_full_name
 
 

@@ -4,8 +4,10 @@ from aiogram.types import CallbackQuery
 
 from bot.keyboards.registration import (
     departments_keyboard,
+    faculties_keyboard,
     semesters_keyboard,
     universities_keyboard,
+    years_keyboard,
 )
 from bot.services.api import ApiClient
 from bot.states.registration import Registration
@@ -21,7 +23,7 @@ async def cancel_registration(callback: CallbackQuery, state: FSMContext) -> Non
     await callback.answer()
 
 
-@router.callback_query(Registration.waiting_department, F.data == "reg:back:university")
+@router.callback_query(Registration.waiting_faculty, F.data == "reg:back:university")
 async def back_to_university(callback: CallbackQuery, state: FSMContext) -> None:
     if not callback.message:
         await callback.answer("Message unavailable", show_alert=True)
@@ -36,8 +38,8 @@ async def back_to_university(callback: CallbackQuery, state: FSMContext) -> None
     await callback.answer()
 
 
-@router.callback_query(Registration.waiting_semester, F.data == "reg:back:department")
-async def back_to_department(callback: CallbackQuery, state: FSMContext) -> None:
+@router.callback_query(Registration.waiting_department, F.data == "reg:back:faculty")
+async def back_to_faculty(callback: CallbackQuery, state: FSMContext) -> None:
     if not callback.message:
         await callback.answer("Message unavailable", show_alert=True)
         return
@@ -51,13 +53,54 @@ async def back_to_department(callback: CallbackQuery, state: FSMContext) -> None
     client = ApiClient(callback.from_user.id)
     try:
         faculties = await client.get(f"/api/v1/universities/{university_id}/faculties")
-        departments: list[dict] = []
-        for faculty in faculties:
-            departments.extend(await client.get(f"/api/v1/faculties/{faculty['id']}/departments"))
+    finally:
+        await client.close()
+    await state.set_state(Registration.waiting_faculty)
+    await callback.message.answer("Choose a faculty or college:", reply_markup=faculties_keyboard(faculties))
+    await callback.answer()
+
+
+@router.callback_query(Registration.waiting_year, F.data == "reg:back:department")
+async def back_to_department(callback: CallbackQuery, state: FSMContext) -> None:
+    if not callback.message:
+        await callback.answer("Message unavailable", show_alert=True)
+        return
+    data = await state.get_data()
+    faculty_id = data.get("faculty_id")
+    if not faculty_id:
+        await callback.message.answer("Send /start to restart registration.")
+        await state.clear()
+        await callback.answer()
+        return
+    client = ApiClient(callback.from_user.id)
+    try:
+        departments = await client.get(f"/api/v1/faculties/{faculty_id}/departments")
     finally:
         await client.close()
     await state.set_state(Registration.waiting_department)
     await callback.message.answer("Choose your department:", reply_markup=departments_keyboard(departments))
+    await callback.answer()
+
+
+@router.callback_query(Registration.waiting_semester, F.data == "reg:back:year")
+async def back_to_year(callback: CallbackQuery, state: FSMContext) -> None:
+    if not callback.message:
+        await callback.answer("Message unavailable", show_alert=True)
+        return
+    data = await state.get_data()
+    department_id = data.get("department_id")
+    if not department_id:
+        await callback.message.answer("Send /start to restart registration.")
+        await state.clear()
+        await callback.answer()
+        return
+    client = ApiClient(callback.from_user.id)
+    try:
+        years = await client.get(f"/api/v1/departments/{department_id}/years")
+    finally:
+        await client.close()
+    await state.set_state(Registration.waiting_year)
+    await callback.message.answer("Choose your academic year:", reply_markup=years_keyboard(years))
     await callback.answer()
 
 
@@ -71,9 +114,23 @@ async def pick_university(callback: CallbackQuery, state: FSMContext) -> None:
     client = ApiClient(callback.from_user.id)
     try:
         faculties = await client.get(f"/api/v1/universities/{university_id}/faculties")
-        departments: list[dict] = []
-        for faculty in faculties:
-            departments.extend(await client.get(f"/api/v1/faculties/{faculty['id']}/departments"))
+    finally:
+        await client.close()
+    await callback.message.answer("Choose a faculty or college:", reply_markup=faculties_keyboard(faculties))
+    await state.set_state(Registration.waiting_faculty)
+    await callback.answer()
+
+
+@router.callback_query(Registration.waiting_faculty, F.data.startswith("reg:fac:"))
+async def pick_faculty(callback: CallbackQuery, state: FSMContext) -> None:
+    if not callback.message:
+        await callback.answer("Message unavailable", show_alert=True)
+        return
+    faculty_id = callback.data.split(":")[-1]
+    await state.update_data(faculty_id=faculty_id)
+    client = ApiClient(callback.from_user.id)
+    try:
+        departments = await client.get(f"/api/v1/faculties/{faculty_id}/departments")
     finally:
         await client.close()
     await callback.message.answer("Choose your department:", reply_markup=departments_keyboard(departments))
@@ -91,16 +148,25 @@ async def pick_department(callback: CallbackQuery, state: FSMContext) -> None:
     client = ApiClient(callback.from_user.id)
     try:
         years = await client.get(f"/api/v1/departments/{department_id}/years")
-        semesters: list[dict] = []
-        semester_year_ids: dict[str, str] = {}
-        for year in years:
-            year_semesters = await client.get(f"/api/v1/years/{year['id']}/semesters")
-            for item in year_semesters:
-                semesters.append(item)
-                semester_year_ids[str(item["id"])] = str(year["id"])
     finally:
         await client.close()
-    await state.update_data(semester_year_ids=semester_year_ids)
+    await callback.message.answer("Choose your academic year:", reply_markup=years_keyboard(years))
+    await state.set_state(Registration.waiting_year)
+    await callback.answer()
+
+
+@router.callback_query(Registration.waiting_year, F.data.startswith("reg:year:"))
+async def pick_year(callback: CallbackQuery, state: FSMContext) -> None:
+    if not callback.message:
+        await callback.answer("Message unavailable", show_alert=True)
+        return
+    year_id = callback.data.split(":")[-1]
+    await state.update_data(year_id=year_id)
+    client = ApiClient(callback.from_user.id)
+    try:
+        semesters = await client.get(f"/api/v1/years/{year_id}/semesters")
+    finally:
+        await client.close()
     await callback.message.answer("Choose your semester:", reply_markup=semesters_keyboard(semesters))
     await state.set_state(Registration.waiting_semester)
     await callback.answer()
@@ -119,7 +185,7 @@ async def finish_registration(callback: CallbackQuery, state: FSMContext) -> Non
         return
     semester_id = parts[-1]
     data = await state.get_data()
-    academic_year_id = data.get("semester_year_ids", {}).get(semester_id)
+    academic_year_id = data.get("year_id")
     if not academic_year_id:
         await callback.message.answer("That semester is no longer available. Send /start to try again.")
         await state.clear()

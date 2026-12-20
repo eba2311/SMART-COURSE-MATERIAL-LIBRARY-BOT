@@ -356,6 +356,23 @@ Open **Settings** to manage:
 8. The backend validates the complete hierarchy
 9. The profile is created or updated
 
+The registration flow is:
+
+```text
+University
+  -> Faculty or College
+      -> Department
+          -> Academic Year
+              -> Semester
+                  -> Registration Complete
+```
+
+Navigation buttons provide:
+
+- **Back** at each hierarchy step
+- **Cancel** to clear registration state
+- `/start` to restart from the beginning
+
 During registration:
 
 - Use **Back** to return to the university or department selection
