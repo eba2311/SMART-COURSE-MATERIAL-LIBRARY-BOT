@@ -1,11 +1,19 @@
 import httpx
-from aiogram import Router
+from aiogram import F, Router
 from aiogram.filters import Command
-from aiogram.types import Message
+from aiogram.types import CallbackQuery, Message
 
+from bot.keyboards.menu import section_keyboard
 from bot.services.api import ApiClient
 
 router = Router()
+
+
+@router.callback_query(F.data == "notifications:list")
+async def notifications_refresh_callback(callback: CallbackQuery) -> None:
+    if callback.message:
+        await notifications(callback.message)
+    await callback.answer()
 
 
 @router.message(Command("notifications"))
@@ -25,7 +33,7 @@ async def notifications(message: Message) -> None:
     finally:
         await client.close()
     if not items:
-        await message.answer("No notifications yet.")
+        await message.answer("🔔 <b>No notifications yet.</b>", reply_markup=section_keyboard(notifications=True), parse_mode="HTML")
         return
     for item in items[:5]:
         await message.answer(f"{item['title']}\n{item['body']}")

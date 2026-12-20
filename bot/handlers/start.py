@@ -1,7 +1,7 @@
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
-from aiogram.types import Message
+from aiogram.types import CallbackQuery, Message
 
 from bot.handlers import notifications as notifications_handler
 from bot.handlers import profile as profile_handler
@@ -16,6 +16,24 @@ from bot.services.api import ApiClient
 from bot.states.registration import Registration
 
 router = Router()
+
+
+@router.callback_query(F.data == "menu:open")
+async def menu_open_callback(callback: CallbackQuery) -> None:
+    if callback.message:
+        await callback.message.answer(
+            "📚 <b>SCML Main Menu</b>\nChoose what you want to do:",
+            reply_markup=main_menu_keyboard(),
+            parse_mode="HTML",
+        )
+    await callback.answer()
+
+
+@router.callback_query(F.data == "menu:help")
+async def menu_help_callback(callback: CallbackQuery) -> None:
+    if callback.message:
+        await help_menu(callback.message)
+    await callback.answer()
 
 
 @router.message(Command("menu"))

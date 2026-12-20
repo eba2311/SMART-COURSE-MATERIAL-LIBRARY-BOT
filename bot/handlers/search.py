@@ -1,10 +1,11 @@
 import httpx
-from aiogram import Router
+from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import Message
+from aiogram.types import CallbackQuery, Message
 
+from bot.keyboards.menu import main_menu_keyboard
 from bot.services.api import ApiClient
 
 router = Router()
@@ -12,6 +13,18 @@ router = Router()
 
 class SearchFlow(StatesGroup):
     waiting_query = State()
+
+
+@router.callback_query(F.data == "search:prompt")
+async def search_prompt_callback(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.set_state(SearchFlow.waiting_query)
+    if callback.message:
+        await callback.message.answer(
+            "🔎 <b>What would you like to find?</b>\nSend a course name, resource title, or topic.",
+            reply_markup=main_menu_keyboard(),
+            parse_mode="HTML",
+        )
+    await callback.answer()
 
 
 @router.message(Command("search"))

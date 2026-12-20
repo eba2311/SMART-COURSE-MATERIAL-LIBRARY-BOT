@@ -1,11 +1,18 @@
 import httpx
-from aiogram import Router
+from aiogram import F, Router
 from aiogram.filters import Command, CommandObject
-from aiogram.types import Message
+from aiogram.types import CallbackQuery, Message
 
 from bot.services.api import ApiClient
 
 router = Router()
+
+
+@router.callback_query(F.data == "requests:list")
+async def requests_refresh_callback(callback: CallbackQuery) -> None:
+    if callback.message:
+        await list_requests(callback.message)
+    await callback.answer()
 
 
 @router.message(Command("request"))

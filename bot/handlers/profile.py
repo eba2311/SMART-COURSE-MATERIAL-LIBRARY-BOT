@@ -1,13 +1,39 @@
 import httpx
-from aiogram import Router
+from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import Message
+from aiogram.types import CallbackQuery, Message
 
+from bot.keyboards.menu import section_keyboard
 from bot.services.api import ApiClient
 
 router = Router()
+
+
+@router.callback_query(F.data == "profile:edit")
+async def profile_edit_callback(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.set_state(ProfileName.waiting_name)
+    if callback.message:
+        await callback.message.answer("✏️ Send the new student name:")
+    await callback.answer()
+
+
+@router.callback_query(F.data == "profile:remove")
+async def profile_remove_callback(callback: CallbackQuery) -> None:
+    if not callback.message:
+        await callback.answer("Message unavailable", show_alert=True)
+        return
+    client = ApiClient(callback.from_user.id)
+    try:
+        await client.delete("/api/v1/students/me/name")
+    except httpx.HTTPError:
+        await callback.message.answer("Could not remove the name. Create your profile with /start first.")
+    else:
+        await callback.message.answer("🗑️ Student name removed.")
+    finally:
+        await client.close()
+    await callback.answer()
 
 
 class ProfileName(StatesGroup):
@@ -81,5 +107,6 @@ async def profile(message: Message) -> None:
         f"🏛️ <b>Department:</b> {p.get('department_name') or '-'}\n"
         f"⭐ <b>Points:</b> {p.get('points', 0)}\n"
         f"📚 <b>Relevant courses:</b> {len(data['relevant_courses'])}",
+        reply_markup=section_keyboard(profile=True),
         parse_mode="HTML",
     )

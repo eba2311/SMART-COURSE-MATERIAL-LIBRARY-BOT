@@ -15,6 +15,13 @@ from bot.states.upload import UploadFlow
 router = Router()
 
 
+@router.callback_query(F.data == "upload:start")
+async def upload_start_callback(callback: CallbackQuery, state: FSMContext) -> None:
+    if callback.message:
+        await start_upload(callback.message, state)
+    await callback.answer()
+
+
 @router.message(Command("upload"))
 async def start_upload(message: Message, state: FSMContext) -> None:
     client = ApiClient(message.from_user.id)

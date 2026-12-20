@@ -1,12 +1,38 @@
 """Bot settings handler — lets users adjust their notification preferences."""
 import httpx
-from aiogram import Router
+from aiogram import F, Router
 from aiogram.filters import Command
-from aiogram.types import Message
+from aiogram.types import CallbackQuery, Message
 
+from bot.keyboards.menu import section_keyboard
 from bot.services.api import ApiClient
 
 router = Router()
+
+
+@router.callback_query(F.data.startswith("settings:"))
+async def settings_toggle_callback(callback: CallbackQuery) -> None:
+    if not callback.message:
+        await callback.answer("Message unavailable", show_alert=True)
+        return
+    parts = callback.data.split(":")
+    if len(parts) != 3:
+        await callback.answer()
+        return
+    field = parts[1]
+    enabled = parts[2] == "on"
+    client = ApiClient(callback.from_user.id)
+    try:
+        await client.patch("/api/v1/students/me", json={field: enabled})
+    except httpx.HTTPError:
+        await callback.message.answer("Could not update settings.")
+    else:
+        await callback.message.answer(
+            f"{'✅' if enabled else '❌'} {field.replace('notify_', '').replace('_', ' ').title()} notifications turned {'on' if enabled else 'off'}."
+        )
+    finally:
+        await client.close()
+    await callback.answer()
 
 
 @router.message(Command("settings"))
@@ -42,7 +68,7 @@ async def settings_menu(message: Message) -> None:
         "  /notify_requests on|off\n"
         "  /notify_moderation on|off"
     )
-    await message.answer(text)
+    await message.answer(text, reply_markup=section_keyboard(settings=True))
 
 
 @router.message(Command("notify_uploads", "notify_requests", "notify_moderation"))

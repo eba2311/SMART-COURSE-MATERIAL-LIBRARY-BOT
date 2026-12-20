@@ -381,4 +381,4 @@ async def test_profile_and_notification_commands(api, message):
     api.set_get("/api/v1/notifications", [])
     empty = FakeMessage()
     await notification_handler.notifications(empty)
-    assert texts(empty) == ["No notifications yet."]
+    assert texts(empty) == ["🔔 <b>No notifications yet.</b>"]
