@@ -1,9 +1,13 @@
 import httpx
 from aiogram import F, Router
 from aiogram.filters import Command
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
 
-from bot.keyboards.menu import section_keyboard
 from bot.services.api import ApiClient
 
 router = Router()
@@ -33,7 +37,15 @@ async def notifications(message: Message) -> None:
     finally:
         await client.close()
     if not items:
-        await message.answer("🔔 <b>No notifications yet.</b>", reply_markup=section_keyboard(notifications=True), parse_mode="HTML")
+        await message.answer(
+            "🔔 <b>No notifications yet.</b>\n\n"
+            "New upload, moderation, and request updates will appear here.",
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                [InlineKeyboardButton(text="🔄 Refresh", callback_data="notifications:list")],
+                [InlineKeyboardButton(text="🏠 Main Menu", callback_data="menu:open")],
+            ]),
+            parse_mode="HTML",
+        )
         return
     for item in items[:5]:
         await message.answer(f"{item['title']}\n{item['body']}")

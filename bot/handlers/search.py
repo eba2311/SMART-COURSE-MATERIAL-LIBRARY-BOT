@@ -3,7 +3,12 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
 
 from bot.keyboards.menu import main_menu_keyboard
 from bot.services.api import ApiClient
@@ -33,9 +38,14 @@ async def search(message: Message) -> None:
     if len(query) >= 2:
         await run_search(message, query)
         return
+    buttons = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🔎 Search Again", callback_data="search:prompt")],
+        [InlineKeyboardButton(text="🏠 Main Menu", callback_data="menu:open")],
+    ])
     await message.answer(
         "🔎 <b>What would you like to find?</b>\n"
         "Send a course name, resource title, or topic.",
+        reply_markup=buttons,
         parse_mode="HTML",
     )
 

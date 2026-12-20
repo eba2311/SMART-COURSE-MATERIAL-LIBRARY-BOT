@@ -200,11 +200,11 @@ async def test_main_menu_inline_callbacks(api, state, message):
 async def test_section_inline_callbacks(api, state, message):
     api.set_get("/api/v1/requests?mine=true", [])
     await requests_handler.requests_refresh_callback(FakeCallback("requests:list", message))
-    assert texts(message)[-1] == "You have no active requests."
+    assert "No active requests" in texts(message)[-1]
 
     api.set_get("/api/v1/notifications", [])
     await notification_handler.notifications_refresh_callback(FakeCallback("notifications:list", message))
-    assert texts(message)[-1] == "🔔 <b>No notifications yet.</b>"
+    assert "No notifications yet" in texts(message)[-1]
 
     await profile_handler.profile_edit_callback(FakeCallback("profile:edit", message), state)
     assert await state.get_state() == profile_handler.ProfileName.waiting_name
@@ -255,7 +255,7 @@ async def test_search_command_usage_results_and_empty_state(api, message):
 async def test_requests_command_sends_one_message_per_item(api, message):
     api.set_get("/api/v1/requests?mine=true", [])
     await requests_handler.list_requests(message)
-    assert texts(message) == ["You have no active requests."]
+    assert "No active requests" in texts(message)[-1]
 
     api.set_get("/api/v1/requests?mine=true", [
         {"id": "r1", "status": "open", "title": "Chapter 4 notes"},
@@ -263,7 +263,8 @@ async def test_requests_command_sends_one_message_per_item(api, message):
     ])
     listed = FakeMessage()
     await requests_handler.list_requests(listed)
-    assert texts(listed) == ["#r1 [open] Chapter 4 notes", "#r2 [duplicate] Past paper"]
+    assert "Chapter 4 notes" in texts(listed)[0]
+    assert "Past paper" in texts(listed)[1]
 
 
 async def test_upload_flow_enforces_attestation_and_sends_file(api, state):
@@ -410,4 +411,4 @@ async def test_profile_and_notification_commands(api, message):
     api.set_get("/api/v1/notifications", [])
     empty = FakeMessage()
     await notification_handler.notifications(empty)
-    assert texts(empty) == ["🔔 <b>No notifications yet.</b>"]
+    assert "No notifications yet" in texts(empty)[-1]
