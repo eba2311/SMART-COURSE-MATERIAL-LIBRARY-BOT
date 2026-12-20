@@ -1,0 +1,11 @@
+services:
+  backend:
+    restart: always
+    env_file: .env
+  bot:
+    restart: always
+    env_file: .env
+  postgres:
+    restart: always
+  minio:
+    restart: always
