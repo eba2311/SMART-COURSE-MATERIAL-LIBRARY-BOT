@@ -3,6 +3,13 @@ from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
 
+from bot.handlers import notifications as notifications_handler
+from bot.handlers import profile as profile_handler
+from bot.handlers import requests as requests_handler
+from bot.handlers import resources as resources_handler
+from bot.handlers import settings as settings_handler
+from bot.handlers import upload as upload_handler
+from bot.handlers.search import SearchFlow
 from bot.keyboards.menu import main_menu_keyboard
 from bot.keyboards.registration import universities_keyboard
 from bot.services.api import ApiClient
@@ -49,23 +56,39 @@ async def help_menu(message: Message) -> None:
     "⚙️ Settings",
     "🔔 Notifications",
     "❓ Help",
+    "My Profile",
+    "Courses",
+    "Search",
+    "Upload",
+    "Requests",
+    "Settings",
+    "Notifications",
+    "Help",
 }))
-async def menu_action(message: Message) -> None:
-    command_map = {
-        "🎓 My Profile": "/profile",
-        "📚 My Courses": "/courses",
-        "🔎 Search": "/search",
-        "⬆️ Upload": "/upload",
-        "📝 Requests": "/requests",
-        "⚙️ Settings": "/settings",
-        "🔔 Notifications": "/notifications",
-        "❓ Help": "/help",
-    }
+async def menu_action(message: Message, state: FSMContext) -> None:
     label = message.text or ""
-    await message.answer(
-        f"Use {command_map[label]}",
-        reply_markup=main_menu_keyboard(),
-    )
+    if label in {"🎓 My Profile", "My Profile"}:
+        await profile_handler.profile(message)
+    elif label in {"📚 My Courses", "Courses"}:
+        await resources_handler.courses(message)
+    elif label in {"🔎 Search", "Search"}:
+        await state.set_state(SearchFlow.waiting_query)
+        await message.answer(
+            "🔎 <b>What would you like to find?</b>\n"
+            "Send a course name, resource title, or topic.",
+            reply_markup=main_menu_keyboard(),
+            parse_mode="HTML",
+        )
+    elif label in {"⬆️ Upload", "Upload"}:
+        await upload_handler.start_upload(message, state)
+    elif label in {"📝 Requests", "Requests"}:
+        await requests_handler.list_requests(message)
+    elif label in {"⚙️ Settings", "Settings"}:
+        await settings_handler.settings_menu(message)
+    elif label in {"🔔 Notifications", "Notifications"}:
+        await notifications_handler.notifications(message)
+    elif label in {"❓ Help", "Help"}:
+        await help_menu(message)
 
 
 @router.message(CommandStart())

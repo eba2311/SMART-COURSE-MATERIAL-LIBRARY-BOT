@@ -1,6 +1,8 @@
 import httpx
 from aiogram import Router
 from aiogram.filters import Command
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import Message
 
 from bot.services.api import ApiClient
@@ -8,12 +10,34 @@ from bot.services.api import ApiClient
 router = Router()
 
 
+class SearchFlow(StatesGroup):
+    waiting_query = State()
+
+
 @router.message(Command("search"))
 async def search(message: Message) -> None:
     query = (message.text or "").removeprefix("/search").strip()
-    if len(query) < 2:
-        await message.answer("Usage: /search data structures")
+    if len(query) >= 2:
+        await run_search(message, query)
         return
+    await message.answer(
+        "🔎 <b>What would you like to find?</b>\n"
+        "Send a course name, resource title, or topic.",
+        parse_mode="HTML",
+    )
+
+
+@router.message(SearchFlow.waiting_query)
+async def prompted_search(message: Message, state: FSMContext) -> None:
+    query = (message.text or "").strip()
+    await state.clear()
+    if len(query) < 2:
+        await message.answer("Please enter at least 2 characters.")
+        return
+    await run_search(message, query)
+
+
+async def run_search(message: Message, query: str) -> None:
     client = ApiClient(message.from_user.id)
     try:
         data = await client.get("/api/v1/search", params={"q": query, "limit": 10})

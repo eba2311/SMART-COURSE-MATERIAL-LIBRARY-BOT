@@ -153,9 +153,21 @@ async def test_course_command_requires_id_and_lists_published_materials(api, mes
     assert api.get_calls[0][0] == "/api/v1/courses/c1/dashboard"
 
 
+async def test_search_menu_action_sets_search_prompt(api, state):
+    await start_handler.menu_action(FakeMessage("Search"), state)
+    assert await state.get_state() == search_handler.SearchFlow.waiting_query
+
+
 async def test_search_command_usage_results_and_empty_state(api, message):
-    await search_handler.search(FakeMessage("/search"))
+    prompt = FakeMessage("/search")
+    await search_handler.search(prompt)
     assert api.get_calls == []
+    assert texts(prompt) == [
+        (
+            "🔎 <b>What would you like to find?</b>\n"
+            "Send a course name, resource title, or topic."
+        )
+    ]
 
     api.set_get("/api/v1/search", {
         "resources": [{"title": "Trees", "subtitle": "CS101 · Notes"}],
