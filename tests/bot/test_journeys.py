@@ -123,7 +123,13 @@ async def test_courses_command_formats_and_handles_missing_profile(api, message)
         "relevant_courses": [{"id": "c1", "code": "CS101", "name": "Data Structures"}]
     })
     await resources_handler.courses(message)
-    assert texts(message) == ["📚 <b>Your Courses</b>\n\n1. <b>CS101</b> — Data Structures"]
+    assert texts(message) == [
+        (
+            "📚 <b>Your Courses</b>\n\n"
+            "1. <b>CS101</b> — Data Structures\n"
+            "ID: <code>c1</code>"
+        )
+    ]
 
     empty = FakeMessage()
     api.set_get("/api/v1/students/me/dashboard", {"relevant_courses": []})
