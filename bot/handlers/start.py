@@ -13,18 +13,53 @@ router = Router()
 
 @router.message(Command("menu"))
 async def menu(message: Message) -> None:
-    await message.answer("Main menu:", reply_markup=main_menu_keyboard())
+    await message.answer(
+        "📚 <b>SCML Main Menu</b>\nChoose what you want to do below:",
+        reply_markup=main_menu_keyboard(),
+        parse_mode="HTML",
+    )
 
 
-@router.message(F.text.in_({"Profile", "Courses", "Search", "Upload", "Requests", "Settings"}))
+@router.message(Command("help"))
+async def help_menu(message: Message) -> None:
+    await message.answer(
+        "❓ <b>How to use SCML</b>\n\n"
+        "🎓 <b>Profile</b> — view or edit your student profile\n"
+        "📚 <b>Courses</b> — view courses for your semester\n"
+        "🔎 <b>Search</b> — send <code>/search topic</code>\n"
+        "⬆️ <b>Upload</b> — submit a PDF, PPT, exam, or other approved material\n"
+        "📝 <b>Requests</b> — view or create missing-material requests\n"
+        "🔔 <b>Notifications</b> — view approval and moderation updates\n"
+        "⚙️ <b>Settings</b> — control notification preferences\n\n"
+        "Name: <code>/editname New Name</code>\n"
+        "Remove name: <code>/removename</code>\n"
+        "Download: <code>/download RESOURCE_ID</code>\n"
+        "Restart registration: <code>/start</code>",
+        reply_markup=main_menu_keyboard(),
+        parse_mode="HTML",
+    )
+
+
+@router.message(F.text.in_({
+    "🎓 My Profile",
+    "📚 My Courses",
+    "🔎 Search",
+    "⬆️ Upload",
+    "📝 Requests",
+    "⚙️ Settings",
+    "🔔 Notifications",
+    "❓ Help",
+}))
 async def menu_action(message: Message) -> None:
     command_map = {
-        "Profile": "/profile",
-        "Courses": "/courses",
-        "Search": "/search",
-        "Upload": "/upload",
-        "Requests": "/requests",
-        "Settings": "/settings",
+        "🎓 My Profile": "/profile",
+        "📚 My Courses": "/courses",
+        "🔎 Search": "/search",
+        "⬆️ Upload": "/upload",
+        "📝 Requests": "/requests",
+        "⚙️ Settings": "/settings",
+        "🔔 Notifications": "/notifications",
+        "❓ Help": "/help",
     }
     label = message.text or ""
     await message.answer(

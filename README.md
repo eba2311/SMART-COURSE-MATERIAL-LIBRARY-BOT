@@ -343,6 +343,18 @@ Open **Settings** to manage:
 | `/cancelrequest <request-id>` | Cancel an open resource request |
 | `/notifications` | Show notification preferences or updates |
 | `/settings` | Open available bot settings |
+| `/menu` | Show the persistent interactive main menu |
+| `/help` | Show formatted usage guidance |
+
+The persistent menu provides quick buttons for:
+
+- Student profile
+- Relevant courses
+- Search
+- Upload
+- Resource requests
+- Notification preferences
+- Help
 
 ### Registration Journey
 

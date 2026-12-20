@@ -32,4 +32,11 @@ async def search(message: Message) -> None:
         lines.append(line)
     for item in data.get("courses", [])[:5]:
         lines.append(f"{item['title']} ({item['subtitle']})")
-    await message.answer("\n".join(lines) or "No results found.")
+    await message.answer(
+        (
+            "🔎 <b>Search Results</b>\n\n" + "\n\n".join(lines)
+            if lines
+            else "🔎 <b>No results found</b>\nTry a shorter or more general search."
+        ),
+        parse_mode="HTML",
+    )

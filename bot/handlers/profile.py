@@ -75,7 +75,11 @@ async def profile(message: Message) -> None:
         await client.close()
     p = data["profile"]
     await message.answer(
-        f"Name: {p['full_name']}\nUniversity: {p.get('university_name') or '-'}\n"
-        f"Department: {p.get('department_name') or '-'}\nPoints: {p['points']}\n"
-        f"Relevant courses: {len(data['relevant_courses'])}"
+        "🎓 <b>Your Student Profile</b>\n\n"
+        f"👤 <b>Name:</b> {p.get('full_name') or 'Not set'}\n"
+        f"🏫 <b>University:</b> {p.get('university_name') or '-'}\n"
+        f"🏛️ <b>Department:</b> {p.get('department_name') or '-'}\n"
+        f"⭐ <b>Points:</b> {p.get('points', 0)}\n"
+        f"📚 <b>Relevant courses:</b> {len(data['relevant_courses'])}",
+        parse_mode="HTML",
     )

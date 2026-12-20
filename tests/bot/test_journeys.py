@@ -123,7 +123,7 @@ async def test_courses_command_formats_and_handles_missing_profile(api, message)
         "relevant_courses": [{"id": "c1", "code": "CS101", "name": "Data Structures"}]
     })
     await resources_handler.courses(message)
-    assert texts(message) == ["• CS101 Data Structures"]
+    assert texts(message) == ["📚 <b>Your Courses</b>\n\n1. <b>CS101</b> — Data Structures"]
 
     empty = FakeMessage()
     api.set_get("/api/v1/students/me/dashboard", {"relevant_courses": []})
@@ -163,13 +163,20 @@ async def test_search_command_usage_results_and_empty_state(api, message):
     })
     found = FakeMessage("/search trees")
     await search_handler.search(found)
-    assert texts(found) == ["Trees (CS101 · Notes)\nCS101 Data Structures ( Computer Science)"]
+    assert texts(found) == [
+        (
+            "🔎 <b>Search Results</b>\n\nTrees (CS101 · Notes)\n\n"
+            "CS101 Data Structures ( Computer Science)"
+        )
+    ]
     assert api.get_calls == [("/api/v1/search", {"q": "trees", "limit": 10})]
 
     api.set_get("/api/v1/search", {"resources": [], "courses": []})
     empty = FakeMessage("/search nothing")
     await search_handler.search(empty)
-    assert texts(empty) == ["No results found."]
+    assert texts(empty) == [
+        "🔎 <b>No results found</b>\nTry a shorter or more general search."
+    ]
 
 
 async def test_requests_command_sends_one_message_per_item(api, message):
@@ -303,7 +310,16 @@ async def test_profile_and_notification_commands(api, message):
         "relevant_courses": [{"id": "c1"}],
     })
     await profile_handler.profile(message)
-    assert texts(message) == ["Name: Ada\nUniversity: AMU\nDepartment: Computer Science\nPoints: 10\nRelevant courses: 1"]
+    assert texts(message) == [
+        (
+            "🎓 <b>Your Student Profile</b>\n\n"
+            "👤 <b>Name:</b> Ada\n"
+            "🏫 <b>University:</b> AMU\n"
+            "🏛️ <b>Department:</b> Computer Science\n"
+            "⭐ <b>Points:</b> 10\n"
+            "📚 <b>Relevant courses:</b> 1"
+        )
+    ]
 
     api.set_get("/api/v1/students/me/dashboard", http_error(401))
     denied = FakeMessage()

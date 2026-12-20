@@ -50,8 +50,11 @@ async def courses(message: Message) -> None:
     if not data["relevant_courses"]:
         await message.answer("No courses found for your semester yet.")
         return
-    text = "\n".join(f"• {c['code']} {c['name']}" for c in data["relevant_courses"])
-    await message.answer(text)
+    text = "📚 <b>Your Courses</b>\n\n" + "\n".join(
+        f"{index}. <b>{course['code']}</b> — {course['name']}"
+        for index, course in enumerate(data["relevant_courses"], start=1)
+    )
+    await message.answer(text, parse_mode="HTML")
 
 
 @router.message(Command("course"))

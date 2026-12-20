@@ -1,7 +1,8 @@
 import asyncio
 import logging
 
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
+from aiogram.types import Message
 
 from bot.config import bot_settings
 from bot.handlers import (
@@ -26,6 +27,15 @@ async def main() -> None:
     dp = Dispatcher()
     for module in (start, registration, profile, resources, search, notifications, requests, settings, upload):
         dp.include_router(module.router)
+
+    @dp.message(F.text)
+    async def unknown_message(message: Message) -> None:
+        if (message.text or "").startswith("/"):
+            await message.answer(
+                "❓ Unknown command.\nUse /help or choose an option from the main menu.",
+                reply_markup=start.main_menu_keyboard(),
+            )
+
     await dp.start_polling(bot)
 
 
